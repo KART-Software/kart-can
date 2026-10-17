@@ -53,12 +53,12 @@
 | 0x601 | DC_GyroZGear | dc → kmm | 5 | 16 ms | ジャイロ Z + ギア |
 | 0x602 | DC_AccelXY | dc → kmm | 8 | 16 ms | 加速度 X/Y (f32 LE, 単位要確認) |
 | 0x603 | DC_AccelZ | dc → kmm | 4 | 16 ms | 加速度 Z |
-| 0x604 | DC_Pedals | dc → kmm | 8 | 20 ms | 採用 APPS / TPS / クラッチ (0.01 %)、後ろブレーキ圧 (0.1 psi) |
-| 0x605 | DC_EtcRaw | dc → kmm | 8 | 20 ms | APPS 1/2、TPS 1/2 の生値 (ADS8688 カウント, V) |
-| 0x606 | DC_StrokeRear | dc → kmm | 4 | 20 ms | 後ろ左右ストローク (0.01 V) |
-| 0x607 | DC_WheelSpeed | dc → kmm | 8 | 20 ms | 車輪速 4 輪 (0.01 km/h) |
-| 0x608 | DC_WheelPulse | dc → kmm | 8 | 20 ms | 車輪速パルスの生カウント 4 輪 (累積 uint16) |
-| 0x609 | DC_Engine | dc → kmm | 4 | 20 ms | エンジン回転数 / クラッチ後回転数 |
+| 0x604 | DC_Pedals | dc → kmm | 8 | 16 ms | 採用 APPS / TPS / クラッチ (0.01 %)、後ろブレーキ圧 (0.1 psi) |
+| 0x605 | DC_EtcRaw | dc → kmm | 8 | 16 ms | APPS 1/2、TPS 1/2 の生値 (ADS8688 カウント, V) |
+| 0x606 | DC_StrokeRear | dc → kmm | 4 | 16 ms | 後ろ左右ストローク (0.01 V) |
+| 0x607 | DC_WheelSpeed | dc → kmm | 8 | 16 ms | 車輪速 4 輪 (0.01 km/h) |
+| 0x608 | DC_WheelPulse | dc → kmm | 8 | 16 ms | 車輪速パルスの生カウント 4 輪 (累積 uint16) |
+| 0x609 | DC_Engine | dc → kmm | 4 | 16 ms | エンジン回転数 / クラッチ後回転数 |
 | 0x60A | DC_Status | dc → kmm | 5 | 33 ms | 適用中の ETC モード / launch / auto-shift、セルリレー、Shutdown ループ状態 |
 | 0x700–0x701 | DL_700 / DL_701 | data_logger → kmm | 8 | 33 ms | ADS8688 ch0–3 / ch4–7 (u16 BE 生カウント, V = raw × 7.8125e-5) |
 | 0x740 | Control | data_logger → dc, kmm | 4 | 33 ms | コックピットスイッチ: ETC モード / launch / auto-shift / セル |

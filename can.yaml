@@ -153,7 +153,7 @@ nodes:
       - name: DC_Pedals
         id: 0x604
         dlc: 8
-        cycle_ms: 20
+        cycle_ms: 16
         rx: [kart_machine_manager]
         comment: "ペダル・スロットル・クラッチ・後ろブレーキ圧 (drive_controller が算出した物理値)"
         signals:
@@ -165,7 +165,7 @@ nodes:
       - name: DC_EtcRaw
         id: 0x605
         dlc: 8
-        cycle_ms: 20
+        cycle_ms: 16
         rx: [kart_machine_manager]
         comment: "APPS / TPS 各 2 系統の生値 (drive_controller の ADS8688 カウント)"
         signals:
@@ -177,7 +177,7 @@ nodes:
       - name: DC_StrokeRear
         id: 0x606
         dlc: 4
-        cycle_ms: 20
+        cycle_ms: 16
         rx: [kart_machine_manager]
         comment: "後ろ左右サスペンションストローク (センサー電圧)"
         signals:
@@ -187,7 +187,7 @@ nodes:
       - name: DC_WheelSpeed
         id: 0x607
         dlc: 8
-        cycle_ms: 20
+        cycle_ms: 16
         rx: [kart_machine_manager]
         comment: "車輪速 4 輪"
         signals:
@@ -199,7 +199,7 @@ nodes:
       - name: DC_WheelPulse
         id: 0x608
         dlc: 8
-        cycle_ms: 20
+        cycle_ms: 16
         rx: [kart_machine_manager]
         comment: "車輪速パルスの生カウント 4 輪 (累積、uint16 でラップ)"
         signals:
@@ -211,7 +211,7 @@ nodes:
       - name: DC_Engine
         id: 0x609
         dlc: 4
-        cycle_ms: 20
+        cycle_ms: 16
         rx: [kart_machine_manager]
         comment: "エンジン回転数 (drive_controller のパルス計測値)"
         signals:
