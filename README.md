@@ -93,7 +93,7 @@ CAN コントローラを M コアが持つため、CAN 上のノードとして
 | `drive_controller` | 〃 | 0x606–0x609 | 後ろ左右ストローク、車輪速 4 輪 (km/h と生パルスカウント)、エンジン回転数 |
 | `drive_controller` | 〃 | 0x60A | 適用中の制御状態・リレー状態・Shutdown ループ状態 |
 | `data_logger` | kmm M コア (車両前方) | 0x700–0x701 | ADS8688 ADC 8ch (前方センサー。ch 割り当ては未定) |
-| `data_logger` | 〃 | 0x740 | Control: コックピットスイッチ (ETC モード / ローンチ / オートシフト / セル) → drive_controller、33 ms |
+| `data_logger` | 〃 | 0x740 | Control: コックピットスイッチ (ETC モード / ローンチ / オートシフト / セル) → drive_controller、16 ms |
 | `data_logger` | 〃 | 0x741 | Shift: シフトパドル上下 → drive_controller、10 ms |
 
 受信: `drive_controller` は 0x740、0x741 と 0x5F1、`kart_machine_manager` (A コア) は M コアのゲートウェイ経由で全フレーム。
@@ -101,7 +101,7 @@ CAN コントローラを M コアが持つため、CAN 上のノードとして
 ### 制御信号の設計方針
 
 - 制御用 ID は 0x740 から順に割り当てる。
-- 即時性を求めない制御信号 (0x740) は 33 ms 周期、シフトパドル (0x741) だけ 10 ms 周期で送る。受信側は途絶でフェイルセーフに落とす (docs/can-spec.md)。
+- 制御信号 (0x740) はほかの周期フレームとそろえて 16 ms 周期、シフトパドル (0x741) だけ 10 ms 周期で送る。受信側は途絶でフェイルセーフに落とす (docs/can-spec.md)。
 - `can.yaml` には生成物 (DBC / C ヘッダ) に現れる情報だけを書く。送信タイミングの詳細やフェイルセーフ、移行状態は docs/can-spec.md に書く。
 - APPS と TPS は drive-controller にアナログ直結し、CAN には物理値と生値をログ用に流すだけ。ETC の制御入力を CAN に依存させない。
 - Shutdown Circuit (BOTS / BSPD / マスタースイッチ) は規則上ハードワイヤ必須で、CAN には**載せない**。状態の監視のみ 0x60A で送る。

@@ -59,9 +59,9 @@
 | 0x607 | DC_WheelSpeed | dc → kmm | 8 | 16 ms | 車輪速 4 輪 (0.01 km/h) |
 | 0x608 | DC_WheelPulse | dc → kmm | 8 | 16 ms | 車輪速パルスの生カウント 4 輪 (累積 uint16) |
 | 0x609 | DC_Engine | dc → kmm | 4 | 16 ms | エンジン回転数 / クラッチ後回転数 |
-| 0x60A | DC_Status | dc → kmm | 5 | 33 ms | 適用中の ETC モード / launch / auto-shift、セルリレー、Shutdown ループ状態 |
-| 0x700–0x701 | DL_700 / DL_701 | data_logger → kmm | 8 | 33 ms | ADS8688 ch0–3 / ch4–7 (u16 BE 生カウント, V = raw × 7.8125e-5) |
-| 0x740 | Control | data_logger → dc, kmm | 4 | 33 ms | コックピットスイッチ: ETC モード / launch / auto-shift / セル |
+| 0x60A | DC_Status | dc → kmm | 5 | 16 ms | 適用中の ETC モード / launch / auto-shift、セルリレー、Shutdown ループ状態 |
+| 0x700–0x701 | DL_700 / DL_701 | data_logger → kmm | 8 | 16 ms | ADS8688 ch0–3 / ch4–7 (u16 BE 生カウント, V = raw × 7.8125e-5) |
+| 0x740 | Control | data_logger → dc, kmm | 4 | 16 ms | コックピットスイッチ: ETC モード / launch / auto-shift / セル |
 | 0x741 | Shift | data_logger → dc, kmm | 2 | 10 ms | シフトパドル上下の押下状態 |
 
 ## 4. 制御信号の意味とフェイルセーフ
@@ -69,7 +69,7 @@
 ### 4.1 Control (0x740) と Shift (0x741)
 
 - Control の byte0–2 (`etc_mode` / `launch_active` / `auto_shift`) は旧 DLC 3 フレームと互換。drive-controller の受信コード (`can_data.cpp`, `CONTROL_INPUT_VIA_CAN`) はこの 3 バイトを解釈する。byte3 は `starter` (押下中 1)。
-- Control は即時性を求めないので 33 ms 周期で状態を送る (イベント送信はしない)。
+- Control はほかの周期フレームとそろえて 16 ms 周期で状態を送る (イベント送信はしない)。
 - Shift はパドル操作の遅延を抑えるため Control から分離し、**10 ms 周期で押下状態を送ったうえで、状態が変わった瞬間 (押した / 離した) にも即時に 1 フレーム追加で送る**。遅延は送信側の検出時間だけになり、周期の待ち (最大 10 ms) がなくなる。周期送信は、追加フレームを取りこぼしたときの回復と途絶判定のために続ける。
   - この「変化時の即時送信」は DBC には表れない (`can.yaml` の `cycle_ms` から出る `GenMsgCycleTime` = 10 ms だけが載る)。DBC からツールで送信を模擬する場合は、変化時の送信を別に実装すること。
 - 送信側 (M コア) はパドル入力を 10 ms より十分速く走査しデバウンスする (チャタリング除去は送信側の責務。受信側はしない)。変化時に即時送信するので、10 ms より短い押下も押した / 離したの 2 フレームで届く。
@@ -77,7 +77,7 @@
 - フェイルセーフ (drive_controller): Control **200 ms 途絶**で `etc_mode → NORMAL` (ただし `MOTOR_OFF` はラッチ、CAN 断で勝手に復帰させない)、`launch → inactive`、`auto_shift → manual`、`starter → 0`。Shift は **100 ms 途絶**で両パドル 0 扱い。
 - `etc_mode = 0` (未指定) や未知値はモード変更なし (現在値維持)。
 - `starter` 押下中は drive_controller がセルモーターリレーを駆動する。
-- バス負荷の目安: Shift 10 ms で約 1% (変化時の追加フレームはパドル操作の回数分だけで無視できる)、Control 33 ms で約 0.3%。drive_controller の 0x604–0x60A と IMU、0x700 系を足しても 10% 以下。
+- バス負荷の目安: Shift 10 ms で約 1% (変化時の追加フレームはパドル操作の回数分だけで無視できる)、Control 16 ms で約 0.6%。周期の決まっているフレーム全部 (drive_controller、ADC、Control、Shift) で約 11% (最悪のビットの詰め物で計算。MoTeC は周期が未定義なので除く)。
 - CAN コントローラは通常モード (ACK 無しで自動再送) で使う。単発送信モード (旧 ESP32 版の TWAI `ss=1`) は制御フレームには使わない。
 
 ### 4.2 APPS / TPS (アナログ直結)
@@ -96,7 +96,7 @@ drive_controller は MoTeC 0x5F1 の `battery_voltage` (0.01 V) を受信して 
 |---|---|---|
 | コックピットスイッチ | drive-controller の GPIO に直結 (`MODE_SELECT_SW_PIN_*`, `AUTO_SHIFT_SW_PIN`, パドル `AUTO_SHIFT_UP/DOWN_IN_PIN`)。drive-controller が自分の状態を 0x740 (DLC 3) で送信 (`can_controller.cpp`) | kmm M コアの GPIO → 0x740 (DLC 4) と 0x741 を送信。drive-controller は `CONTROL_INPUT_VIA_CAN` を有効化して受信側へ。drive-controller の 0x740 送信は止め、状態は 0x60A へ |
 | APPS / TPS | drive-controller の ADS8688 に直結 | 同左 (0x604 / 0x605 の送信を追加) |
-| 前方 ADC (0x700/0x701) | M4 (`apps/can-gw`) が 30 Hz で送信済み | 同左。ch 割り当ては未定のまま信号名は固定しない |
+| 前方 ADC (0x700/0x701) | M4 (`apps/can-gw`) が 30 Hz で送信済み | M コア (data-logger-zephyr の main-app) が 16 ms で送信。ch 割り当ては未定のまま信号名は固定しない |
 | IMU (0x600–0x603) | drive-controller が IAM-20680HP で送信 | 同左 (加速度の単位確定) |
 | 後方センサー・車輪速 (0x606–0x609) | 未送信 (drive-controller 内部で使用のみ) | 送信 |
 | DC_Status (0x60A) | 未送信 (状態は 0x740 で送っている) | 0x740 が M コア送信に移った後、状態はこちらへ |
