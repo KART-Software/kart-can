@@ -41,7 +41,7 @@ nodes:
       - name: Control
         id: 0x740
         dlc: 4
-        cycle_ms: 33
+        cycle_ms: 16
         rx: [drive_controller, kart_machine_manager]
         comment: "コックピットスイッチ状態 (ETC モード / ローンチ / オートシフト / セル)"
         signals:
@@ -94,7 +94,7 @@ nodes:
       base_id: 0x700
       frame_bytes: 8
       dlc: 8
-      cycle_ms: 33
+      cycle_ms: 16
       rx: [kart_machine_manager]
       signals:
         - {name: dl_adc_ch0, byte: 0,  size: 16, endian: big, scale: 7.8125e-5, unit: V}
@@ -221,7 +221,7 @@ nodes:
       - name: DC_Status
         id: 0x60A
         dlc: 5
-        cycle_ms: 33
+        cycle_ms: 16
         rx: [kart_machine_manager]
         comment: "drive_controller が適用中の制御状態とリレー状態"
         signals:

@@ -211,14 +211,14 @@ def run_selftests(db: Database) -> bool:
                      "dl_adc_ch6": 0, "dl_adc_ch7": 0})
     check(data[2:4] == struct.pack(">H", 0xFFFF), "DL_701 ch5=full-scale -> big-endian 0xFFFF at byte2-3")
 
-    # 6) 制御フレーム Control (33ms) と Shift (10ms)。Control の byte0-2 は旧 DLC3 フレームと互換
+    # 6) 制御フレーム Control (16ms) と Shift (10ms)。Control の byte0-2 は旧 DLC3 フレームと互換
     m = db.get_message_by_name("Control")
     data = m.encode({"etc_mode": "MOTOR_OFF", "launch_active": "ACTIVE", "auto_shift": "AUTO", "starter": "ON"})
     check(len(data) == 4 and data[0] == 4 and data[1] == 1 and data[2] == 1 and data[3] == 1,
           "Control dlc=4 -> [0x04,0x01,0x01,0x01] (byte0-2 は旧フレーム互換)")
     dec = m.decode(data)
     check(str(dec["etc_mode"]) == "MOTOR_OFF" and str(dec["auto_shift"]) == "AUTO", "Control decode enum names")
-    check(m.cycle_time == 33, "Control cycle 33ms")
+    check(m.cycle_time == 16, "Control cycle 16ms")
     m = db.get_message_by_name("Shift")
     data = m.encode({"shift_up": "PRESSED", "shift_down": "RELEASED"})
     check(len(data) == 2 and data[0] == 1 and data[1] == 0, "Shift dlc=2 -> [0x01,0x00]")
